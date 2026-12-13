@@ -218,3 +218,29 @@ func ObtenerTotalVentas() float64 {
 
 	return total
 }
+
+// ObtenerPedidos devuelve todos los pedidos registrados.
+func ObtenerPedidos() []Pedido {
+	return pedidosRegistrados
+}
+
+// RegistrarPedidoWeb permite registrar pedidos desde la API.
+func RegistrarPedidoWeb(cliente, nombreProducto string, cantidad int) (Pedido, error) {
+	if cantidad <= 0 {
+		return Pedido{}, errors.New("la cantidad debe ser mayor que cero")
+	}
+
+	producto, encontrado := productos.BuscarProducto(nombreProducto)
+	if !encontrado {
+		return Pedido{}, errors.New("el producto no existe")
+	}
+
+	err := CrearPedido(cliente, producto.Nombre, cantidad, producto.Precio)
+	if err != nil {
+		return Pedido{}, err
+	}
+
+	pedido := pedidosRegistrados[len(pedidosRegistrados)-1]
+
+	return pedido, nil
+}

@@ -22,5 +22,13 @@
         "TotalMovimientos": 1,
         "TotalPedidos": 5,
         "TotalVentas": 4000
+    },
+    {
+        "Fecha": "13/12/2026 00:55",
+        "TotalUsuarios": 2,
+        "TotalProductos": 2,
+        "TotalMovimientos": 3,
+        "TotalPedidos": 6,
+        "TotalVentas": 4050
     }
 ]

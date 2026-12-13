@@ -101,3 +101,35 @@ func mostrarUsuarios() {
 func ObtenerTotalUsuarios() int {
 	return len(usuariosRegistrados)
 }
+// ObtenerUsuarios devuelve la lista completa de usuarios.
+func ObtenerUsuarios() []Usuario {
+	return usuariosRegistrados
+}
+
+// RegistrarUsuarioWeb permite registrar usuarios desde el servidor web.
+func RegistrarUsuarioWeb(nombre, correo, telefono string) (Usuario, error) {
+	nombre = strings.TrimSpace(nombre)
+	correo = strings.TrimSpace(correo)
+	telefono = strings.TrimSpace(telefono)
+
+	if nombre == "" || correo == "" || telefono == "" {
+		return Usuario{}, fmt.Errorf("todos los campos son obligatorios")
+	}
+
+	usuario := Usuario{
+		ID:       len(usuariosRegistrados) + 1,
+		Nombre:   nombre,
+		Correo:   correo,
+		Telefono: telefono,
+	}
+
+	usuariosRegistrados = append(usuariosRegistrados, usuario)
+
+	err := almacenamiento.GuardarJSON("datos/usuarios.json", usuariosRegistrados)
+	if err != nil {
+		usuariosRegistrados = usuariosRegistrados[:len(usuariosRegistrados)-1]
+		return Usuario{}, err
+	}
+
+	return usuario, nil
+}

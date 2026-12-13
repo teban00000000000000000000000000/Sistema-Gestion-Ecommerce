@@ -4,5 +4,23 @@
         "Nombre": "Juan Pérez",
         "Correo": "juan@gmail.com",
         "Telefono": "0991234567"
+    },
+    {
+        "ID": 2,
+        "Nombre": "Esteban",
+        "Correo": "estebanvaldez669@gmail.com",
+        "Telefono": "0958934100"
+    },
+    {
+        "ID": 3,
+        "Nombre": "Carlos",
+        "Correo": "carlos@gmail.com",
+        "Telefono": "0987654321"
+    },
+    {
+        "ID": 4,
+        "Nombre": "Pedro",
+        "Correo": "pedro@gmail.com",
+        "Telefono": "0995555555"
     }
 ]

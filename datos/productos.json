@@ -3,6 +3,24 @@
         "ID": 1,
         "Nombre": "Laptop",
         "Precio": 500,
-        "Cantidad": 4
+        "Cantidad": 2
+    },
+    {
+        "ID": 2,
+        "Nombre": "teclado",
+        "Precio": 25,
+        "Cantidad": 48
+    },
+    {
+        "ID": 3,
+        "Nombre": "Mouse Gamer",
+        "Precio": 25.5,
+        "Cantidad": 15
+    },
+    {
+        "ID": 4,
+        "Nombre": "Audifonos Bluetooth",
+        "Precio": 35.5,
+        "Cantidad": 12
     }
 ]

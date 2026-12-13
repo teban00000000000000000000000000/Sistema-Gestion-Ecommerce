@@ -1,7 +1,9 @@
+
 package carrito
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -64,64 +66,22 @@ func agregarProducto(lector *bufio.Reader) {
 	nombre, _ := lector.ReadString('\n')
 	nombre = strings.TrimSpace(nombre)
 
-	producto, encontrado := productos.BuscarProducto(nombre)
-
-	if !encontrado {
-		fmt.Println("El producto no existe en el catalogo.")
-		return
-	}
-
-	fmt.Printf("\nProducto: %s\n", producto.Nombre)
-	fmt.Printf("Precio: $%.2f\n", producto.Precio)
-	fmt.Printf("Stock disponible: %d\n", producto.Cantidad)
-
-	if producto.Cantidad <= 0 {
-		fmt.Println("Este producto no tiene existencias.")
-		return
-	}
-
 	fmt.Print("Ingrese la cantidad: ")
 	texto, _ := lector.ReadString('\n')
-
 	cantidad, err := strconv.Atoi(strings.TrimSpace(texto))
 
-	if err != nil || cantidad <= 0 {
+	if err != nil {
 		fmt.Println("Ingrese una cantidad valida.")
 		return
 	}
 
-	cantidadEnCarrito := 0
-
-	for _, item := range items {
-		if strings.EqualFold(item.Producto, producto.Nombre) {
-			cantidadEnCarrito += item.Cantidad
-		}
-	}
-
-	if cantidadEnCarrito+cantidad > producto.Cantidad {
-		fmt.Println("No hay suficientes unidades disponibles.")
-		return
-	}
-
-	item := ItemCarrito{
-		Producto: producto.Nombre,
-		Precio:   producto.Precio,
-		Cantidad: cantidad,
-		Subtotal: producto.Precio * float64(cantidad),
-	}
-
-	items = append(items, item)
-
-	err = almacenamiento.GuardarJSON("datos/carrito.json", items)
-
+	_, err = AgregarProductoWeb(nombre, cantidad)
 	if err != nil {
-		items = items[:len(items)-1]
-		fmt.Println("Error al guardar el carrito:", err)
+		fmt.Println("Error:", err)
 		return
 	}
 
-	fmt.Println("\nProducto agregado correctamente.")
-	fmt.Printf("Subtotal: $%.2f\n", item.Subtotal)
+	fmt.Println("Producto agregado correctamente.")
 }
 
 func mostrarCarrito() {
@@ -144,14 +104,8 @@ func mostrarCarrito() {
 }
 
 func calcularTotal() {
-	var total float64
-
-	for _, item := range items {
-		total += item.Subtotal
-	}
-
 	fmt.Println("\n===== TOTAL DE COMPRA =====")
-	fmt.Printf("TOTAL: $%.2f\n", total)
+	fmt.Printf("TOTAL: $%.2f\n", ObtenerTotalCarrito())
 }
 
 func finalizarCompra(lector *bufio.Reader) {
@@ -210,4 +164,72 @@ func finalizarCompra(lector *bufio.Reader) {
 	fmt.Println("Los pedidos fueron registrados.")
 	fmt.Println("El inventario fue actualizado.")
 	fmt.Println("El carrito esta vacio.")
+}
+
+// ObtenerItems devuelve los productos del carrito.
+func ObtenerItems() []ItemCarrito {
+	return items
+}
+
+// ObtenerTotalCarrito calcula el valor total del carrito.
+func ObtenerTotalCarrito() float64 {
+	var total float64
+
+	for _, item := range items {
+		total += item.Subtotal
+	}
+
+	return total
+}
+
+// AgregarProductoWeb permite agregar productos al carrito desde la API.
+func AgregarProductoWeb(nombre string, cantidad int) (ItemCarrito, error) {
+	nombre = strings.TrimSpace(nombre)
+
+	if nombre == "" {
+		return ItemCarrito{}, errors.New("el nombre del producto es obligatorio")
+	}
+
+	if cantidad <= 0 {
+		return ItemCarrito{}, errors.New("la cantidad debe ser mayor que cero")
+	}
+
+	producto, encontrado := productos.BuscarProducto(nombre)
+
+	if !encontrado {
+		return ItemCarrito{}, errors.New("el producto no existe en el catalogo")
+	}
+
+	if producto.Cantidad <= 0 {
+		return ItemCarrito{}, errors.New("el producto no tiene existencias")
+	}
+
+	cantidadEnCarrito := 0
+
+	for _, item := range items {
+		if strings.EqualFold(item.Producto, producto.Nombre) {
+			cantidadEnCarrito += item.Cantidad
+		}
+	}
+
+	if cantidadEnCarrito+cantidad > producto.Cantidad {
+		return ItemCarrito{}, errors.New("no hay suficientes unidades disponibles")
+	}
+
+	item := ItemCarrito{
+		Producto: producto.Nombre,
+		Precio:   producto.Precio,
+		Cantidad: cantidad,
+		Subtotal: producto.Precio * float64(cantidad),
+	}
+
+	items = append(items, item)
+
+	err := almacenamiento.GuardarJSON("datos/carrito.json", items)
+	if err != nil {
+		items = items[:len(items)-1]
+		return ItemCarrito{}, err
+	}
+
+	return item, nil
 }

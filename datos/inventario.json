@@ -4,5 +4,29 @@
         "Producto": "Laptop",
         "Tipo": "Entrada",
         "Cantidad": 5
+    },
+    {
+        "ID": 2,
+        "Producto": "laptop",
+        "Tipo": "Salida",
+        "Cantidad": 1
+    },
+    {
+        "ID": 3,
+        "Producto": "laptop",
+        "Tipo": "Salida",
+        "Cantidad": 1
+    },
+    {
+        "ID": 4,
+        "Producto": "Mouse Gamer",
+        "Tipo": "Entrada",
+        "Cantidad": 5
+    },
+    {
+        "ID": 5,
+        "Producto": "Audifonos Bluetooth",
+        "Tipo": "Entrada",
+        "Cantidad": 3
     }
 ]

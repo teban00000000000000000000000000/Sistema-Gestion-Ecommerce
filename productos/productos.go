@@ -1,3 +1,4 @@
+
 package productos
 
 import (
@@ -51,24 +52,14 @@ func GestionarProductos(lector *bufio.Reader) {
 }
 
 func registrarProducto(lector *bufio.Reader) {
-	var producto Producto
-
-	producto.ID = len(productosRegistrados) + 1
-
 	fmt.Print("Ingrese el nombre del producto: ")
-	producto.Nombre, _ = lector.ReadString('\n')
-	producto.Nombre = strings.TrimSpace(producto.Nombre)
-
-	if producto.Nombre == "" {
-		fmt.Println("El nombre es obligatorio.")
-		return
-	}
+	nombre, _ := lector.ReadString('\n')
 
 	fmt.Print("Ingrese el precio: ")
 	precioTexto, _ := lector.ReadString('\n')
 	precio, err := strconv.ParseFloat(strings.TrimSpace(precioTexto), 64)
 
-	if err != nil || precio <= 0 {
+	if err != nil {
 		fmt.Println("Ingrese un precio valido.")
 		return
 	}
@@ -77,20 +68,14 @@ func registrarProducto(lector *bufio.Reader) {
 	cantidadTexto, _ := lector.ReadString('\n')
 	cantidad, err := strconv.Atoi(strings.TrimSpace(cantidadTexto))
 
-	if err != nil || cantidad < 0 {
+	if err != nil {
 		fmt.Println("Ingrese una cantidad valida.")
 		return
 	}
 
-	producto.Precio = precio
-	producto.Cantidad = cantidad
-
-	productosRegistrados = append(productosRegistrados, producto)
-
-	err = almacenamiento.GuardarJSON("datos/productos.json", productosRegistrados)
+	_, err = RegistrarProductoWeb(strings.TrimSpace(nombre), precio, cantidad)
 	if err != nil {
-		fmt.Println("Error al guardar el producto:", err)
-		productosRegistrados = productosRegistrados[:len(productosRegistrados)-1]
+		fmt.Println("Error:", err)
 		return
 	}
 
@@ -115,6 +100,44 @@ func mostrarProductos() {
 
 func ObtenerTotalProductos() int {
 	return len(productosRegistrados)
+}
+
+func ObtenerProductos() []Producto {
+	return productosRegistrados
+}
+
+// RegistrarProductoWeb registra productos desde la API.
+func RegistrarProductoWeb(nombre string, precio float64, cantidad int) (Producto, error) {
+	nombre = strings.TrimSpace(nombre)
+
+	if nombre == "" {
+		return Producto{}, errors.New("el nombre es obligatorio")
+	}
+
+	if precio <= 0 {
+		return Producto{}, errors.New("el precio debe ser mayor que cero")
+	}
+
+	if cantidad < 0 {
+		return Producto{}, errors.New("la cantidad no puede ser negativa")
+	}
+
+	producto := Producto{
+		ID:       len(productosRegistrados) + 1,
+		Nombre:   nombre,
+		Precio:   precio,
+		Cantidad: cantidad,
+	}
+
+	productosRegistrados = append(productosRegistrados, producto)
+
+	err := almacenamiento.GuardarJSON("datos/productos.json", productosRegistrados)
+	if err != nil {
+		productosRegistrados = productosRegistrados[:len(productosRegistrados)-1]
+		return Producto{}, err
+	}
+
+	return producto, nil
 }
 
 func ActualizarStock(nombre string, cambio int) error {
@@ -142,7 +165,6 @@ func ActualizarStock(nombre string, cambio int) error {
 	return errors.New("el producto no existe")
 }
 
-// BuscarProducto busca un producto por su nombre.
 func BuscarProducto(nombre string) (Producto, bool) {
 	for _, producto := range productosRegistrados {
 		if strings.EqualFold(producto.Nombre, nombre) {

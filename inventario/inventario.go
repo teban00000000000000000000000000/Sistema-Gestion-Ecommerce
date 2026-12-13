@@ -1,7 +1,9 @@
+
 package inventario
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -54,50 +56,21 @@ func GestionarInventario(lector *bufio.Reader) {
 }
 
 func registrarMovimiento(lector *bufio.Reader, tipo string) {
-	var movimiento Movimiento
-
 	fmt.Print("Ingrese el nombre del producto: ")
-	movimiento.Producto, _ = lector.ReadString('\n')
-	movimiento.Producto = strings.TrimSpace(movimiento.Producto)
-
-	if movimiento.Producto == "" {
-		fmt.Println("El nombre del producto es obligatorio.")
-		return
-	}
+	nombre, _ := lector.ReadString('\n')
 
 	fmt.Print("Ingrese la cantidad: ")
 	texto, _ := lector.ReadString('\n')
 	cantidad, err := strconv.Atoi(strings.TrimSpace(texto))
 
-	if err != nil || cantidad <= 0 {
+	if err != nil {
 		fmt.Println("Ingrese una cantidad valida.")
 		return
 	}
 
-	cambio := cantidad
-	if tipo == "Salida" {
-		cambio = -cantidad
-	}
-
-	err = productos.ActualizarStock(movimiento.Producto, cambio)
+	_, err = RegistrarMovimientoWeb(strings.TrimSpace(nombre), tipo, cantidad)
 	if err != nil {
-		fmt.Println("No se pudo actualizar el inventario:", err)
-		return
-	}
-
-	movimiento.ID = len(movimientos) + 1
-	movimiento.Tipo = tipo
-	movimiento.Cantidad = cantidad
-
-	movimientos = append(movimientos, movimiento)
-
-	err = almacenamiento.GuardarJSON("datos/inventario.json", movimientos)
-	if err != nil {
-		fmt.Println("Error al guardar el movimiento:", err)
-		movimientos = movimientos[:len(movimientos)-1]
-
-		// Revertir el cambio de existencias.
-		productos.ActualizarStock(movimiento.Producto, -cambio)
+		fmt.Println("Error:", err)
 		return
 	}
 
@@ -123,4 +96,57 @@ func mostrarMovimientos() {
 
 func ObtenerTotalMovimientos() int {
 	return len(movimientos)
+}
+
+func ObtenerMovimientos() []Movimiento {
+	return movimientos
+}
+
+// RegistrarMovimientoWeb permite registrar movimientos desde la API.
+func RegistrarMovimientoWeb(nombre, tipo string, cantidad int) (Movimiento, error) {
+	nombre = strings.TrimSpace(nombre)
+	tipo = strings.ToLower(strings.TrimSpace(tipo))
+
+	if nombre == "" {
+		return Movimiento{}, errors.New("el nombre del producto es obligatorio")
+	}
+
+	if cantidad <= 0 {
+		return Movimiento{}, errors.New("la cantidad debe ser mayor que cero")
+	}
+
+	if tipo != "entrada" && tipo != "salida" {
+		return Movimiento{}, errors.New("el tipo debe ser Entrada o Salida")
+	}
+
+	tipoFinal := "Entrada"
+	cambio := cantidad
+
+	if tipo == "salida" {
+		tipoFinal = "Salida"
+		cambio = -cantidad
+	}
+
+	err := productos.ActualizarStock(nombre, cambio)
+	if err != nil {
+		return Movimiento{}, err
+	}
+
+	movimiento := Movimiento{
+		ID:       len(movimientos) + 1,
+		Producto: nombre,
+		Tipo:     tipoFinal,
+		Cantidad: cantidad,
+	}
+
+	movimientos = append(movimientos, movimiento)
+
+	err = almacenamiento.GuardarJSON("datos/inventario.json", movimientos)
+	if err != nil {
+		movimientos = movimientos[:len(movimientos)-1]
+		productos.ActualizarStock(nombre, -cambio)
+		return Movimiento{}, err
+	}
+
+	return movimiento, nil
 }

@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "Producto": "Mouse Gamer",
+        "Precio": 25.5,
+        "Cantidad": 2,
+        "Subtotal": 51
+    },
+    {
+        "Producto": "Audifonos Bluetooth",
+        "Precio": 35.5,
+        "Cantidad": 2,
+        "Subtotal": 71
+    }
+]

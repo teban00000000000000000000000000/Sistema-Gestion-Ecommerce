@@ -1,3 +1,4 @@
+
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"sistema-gestion-ecommerce/carrito"
 	"sistema-gestion-ecommerce/pedidos"
 	"sistema-gestion-ecommerce/reportes"
+	"sistema-gestion-ecommerce/api"
 )
 
 func mostrarMenu() {
@@ -24,6 +26,7 @@ func mostrarMenu() {
 	fmt.Println("4. Carrito de compras")
 	fmt.Println("5. Gestion de pedidos")
 	fmt.Println("6. Reportes")
+	fmt.Println("7. Iniciar servidor web")
 	fmt.Println("0. Salir")
 	fmt.Println("======================================")
 	fmt.Print("Seleccione una opcion: ")
@@ -49,13 +52,10 @@ func gestionarReportes(lector *bufio.Reader) {
 				pedidos.ObtenerTotalPedidos(),
 				pedidos.ObtenerTotalVentas(),
 			)
-
 		case "2":
 			reportes.MostrarHistorialReportes()
-
 		case "0":
 			return
-
 		default:
 			fmt.Println("Opcion no valida.")
 		}
@@ -74,26 +74,22 @@ func main() {
 		switch opcion {
 		case "1":
 			usuarios.GestionarUsuarios(lector)
-
 		case "2":
 			productos.GestionarProductos(lector)
-
 		case "3":
 			inventario.GestionarInventario(lector)
-
 		case "4":
 			carrito.GestionarCarrito(lector)
-
 		case "5":
 			pedidos.GestionarPedidos(lector)
-
 		case "6":
 			gestionarReportes(lector)
-
+		case "7":
+			go api.IniciarServidor()
+			fmt.Println("Servidor iniciado en segundo plano.")
 		case "0":
 			fmt.Println("Gracias por utilizar el sistema.")
 			return
-
 		default:
 			fmt.Println("Opcion no valida. Intente nuevamente.")
 		}

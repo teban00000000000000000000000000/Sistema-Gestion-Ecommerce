@@ -46,7 +46,27 @@
         "Cantidad": 1,
         "Precio": 500,
         "Total": 500,
-        "Estado": "Enviado",
+        "Estado": "Entregado",
         "Fecha": "15/11/2026"
+    },
+    {
+        "ID": 6,
+        "Cliente": "esteban",
+        "Producto": "teclado",
+        "Cantidad": 2,
+        "Precio": 25,
+        "Total": 50,
+        "Estado": "Pendiente",
+        "Fecha": "13/12/2026"
+    },
+    {
+        "ID": 7,
+        "Cliente": "Pedro",
+        "Producto": "Audifonos Bluetooth",
+        "Cantidad": 1,
+        "Precio": 35.5,
+        "Total": 35.5,
+        "Estado": "Pendiente",
+        "Fecha": "13/12/2026"
     }
 ]
